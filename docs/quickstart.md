@@ -1,4 +1,4 @@
-# Quickstart: Zinc v0.11.1
+# Quickstart: Zinc v0.11.2
 
 You need a **Linux x86-64 desktop**, `curl`, working rootless Podman, and an installed terminal.
 
@@ -27,5 +27,5 @@ the automatically configured PATH; the original terminal cannot inherit changes 
 For binaries only, use `sh zinc-net-install.sh --no-example`.
 See [zinc-hello.yaml](../common/examples/apps/zinc-hello.yaml),
 [the schema](../common/domain/schema/schema.go),
-[upgrade notes](releases/0.11.0.md#upgrade-requirements), and
+[upgrade notes](releases/0.11.2.md), and
 [network/audio/VM setup](architecture.md).
