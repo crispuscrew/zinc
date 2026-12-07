@@ -20,7 +20,7 @@ func TestUserNamespaceSelectionBindsEveryOperation(test *testing.T) {
 			calls++
 			return current, nil
 		})
-		steps, err := enforcer.Prepare(cfg, options.HostOptions{})
+		plan, err := enforcer.Prepare(cfg, options.HostOptions{})
 		if err != nil {
 			test.Fatal(err)
 		}
@@ -29,7 +29,7 @@ func TestUserNamespaceSelectionBindsEveryOperation(test *testing.T) {
 			test.Fatal("missing counter operation")
 		}
 		teardown := enforcer.Teardown(cfg)
-		commands := append(steps, counter, teardown[1])
+		commands := append(plan.Steps, counter, teardown[1])
 		want := "ns:" + manifest.UserNamespace
 		if current == manifest.UserInode {
 			want = "host"
@@ -61,11 +61,11 @@ func TestPrepareResolvesIdentityOnlyOnceBeforeExecution(test *testing.T) {
 		calls++
 		return manifest.UserInode + uint64(calls-1), nil
 	}
-	steps, err := enforcer.Prepare(cfg, options.HostOptions{})
+	plan, err := enforcer.Prepare(cfg, options.HostOptions{})
 	if err != nil || calls != 1 {
 		test.Fatalf("prepare: calls=%d err=%v", calls, err)
 	}
-	for _, step := range steps {
+	for _, step := range plan.Steps {
 		if flagValue(step.Args, "--userns") != "host" || strings.Contains(strings.Join(step.Args, " "), "podman unshare") {
 			test.Fatalf("identity selection escaped into execution: %v", step.Args)
 		}
@@ -77,7 +77,7 @@ func TestUserNamespaceProbeFailureRefusesOperations(test *testing.T) {
 		cfg, manifest := configured()
 		enforcer := adapter(manifest)
 		enforcer.UserNamespace = func() (uint64, error) { return 0, failure }
-		if steps, err := enforcer.Prepare(cfg, options.HostOptions{}); err == nil || len(steps) != 0 {
+		if plan, err := enforcer.Prepare(cfg, options.HostOptions{}); err == nil || len(plan.Steps) != 0 {
 			test.Fatal("failed or zero identity produced a launch plan")
 		}
 		counter, active := enforcer.Counters(cfg, options.HostOptions{})

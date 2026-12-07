@@ -1,6 +1,6 @@
 #!/bin/sh
 # Self-contained so one downloaded script handles installation and the optional demo.
-version=v0.11.1
+version=v0.11.2
 bin_dir=
 example=1
 tools='zc zcr zlg zlt zvr'

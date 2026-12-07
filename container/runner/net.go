@@ -77,7 +77,7 @@ func printEntries(entries []netEntry) error {
 	if err := table.Flush(); err != nil {
 		return err
 	}
-	fmt.Println("filtered: provisioned namespace with ordered default-deny policy (zcr net <app> reads counters)")
+	fmt.Println("filtered: dedicated namespace with ordered default-deny policy (zcr net <app> reads counters)")
 	fmt.Println("isolated: no Interfaces, --network none; only its own localhost")
 	return nil
 }

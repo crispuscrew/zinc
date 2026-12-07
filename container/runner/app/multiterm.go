@@ -41,7 +41,7 @@ func (svc Service) OpenTerminal(cfg schema.AppConfig, opt options.HostOptions, s
 		if err := checkLaunchSources(cfg, opt); err != nil {
 			return err
 		}
-		if _, err := svc.prepareSteps(cfg, opt); err != nil {
+		if _, err := svc.prepareLaunch(cfg, opt); err != nil {
 			return err
 		}
 		if err := svc.ensureImage(cfg); err != nil {

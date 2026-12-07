@@ -13,6 +13,13 @@ func (enforcer Enforcer) Counters(cfg schema.AppConfig, opt options.HostOptions)
 	if !filtered(cfg) {
 		return ports.Command{}, false
 	}
+	pod, err := enforcer.ownedPastaPod(cfg.AppNameID)
+	if err != nil {
+		return failedCommand(err), true
+	}
+	if pod != "" {
+		return ports.Command{Args: pastaHelper(pod, helperImage(opt), "nft", "-j", "list", "table", "inet", "zinc"), Desc: "read installed pasta policy counters"}, true
+	}
 	manifest, err := enforcer.manifest(cfg)
 	if err != nil {
 		return failedCommand(err), true

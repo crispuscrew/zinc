@@ -1,6 +1,6 @@
 # Zinc - Release Plan
 
-**0.11.1** adds the guided installer and streamlined schema v4 documentation.
+**0.11.2** adds automatic filtered `pasta` for supported rootless containers.
 [Changelog](CHANGELOG.md) records release details;
 [GitHub Releases](https://github.com/crispuscrew/zinc/releases) records publication and assets.
 
@@ -22,6 +22,7 @@
 | 0.10.1 | Verified Linux AMD64 binaries, quickstart, Node.js 24 Actions |
 | 0.11.0 | Schema v4, provisioned networking, encrypted DNS, audio broker, external VM options, Go 1.26 |
 | 0.11.1 | Verified installer, guided offline example, concise documentation and packaged references |
+| 0.11.2 | Automatic filtered IPv4 container egress using Podman `pasta` |
 
 Schema-breaking pre-1.0 changes require a minor bump: 0.10.0 introduced v3;
 **0.11.0 is a breaking pre-1.0 minor release**, changing definitions and runtime prerequisites.

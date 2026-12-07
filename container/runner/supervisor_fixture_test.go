@@ -119,9 +119,8 @@ func (engine *supervisorRuntime) Exec(command ports.Command) error {
 
 type supervisorNetwork struct{}
 
-func (supervisorNetwork) RunFlags(schema.AppConfig) []string { return nil }
-func (supervisorNetwork) Prepare(schema.AppConfig, options.HostOptions) ([]ports.Command, error) {
-	return []ports.Command{{Args: []string{"prepare"}}}, nil
+func (supervisorNetwork) Prepare(schema.AppConfig, options.HostOptions) (ports.NetworkPlan, error) {
+	return ports.NetworkPlan{Steps: []ports.Command{{Args: []string{"prepare"}}}}, nil
 }
 func (supervisorNetwork) Teardown(cfg schema.AppConfig) []ports.Command {
 	encoded, err := json.Marshal(cfg)

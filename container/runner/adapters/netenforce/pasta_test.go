@@ -32,16 +32,18 @@ func adapter(manifest provision.Manifest) Enforcer {
 		Load:          func(schema.AppConfig) (provision.Manifest, error) { return manifest, nil },
 		UserNamespace: func() (uint64, error) { return 789, nil },
 		ProcessID:     func(string) (int, error) { return 321, nil },
+		PastaPod:      func(string) (string, error) { return "", nil },
 	}
 }
 
 func TestPrepareLocksBeforePodAndPreservesPrivileges(t *testing.T) {
 	cfg, manifest := configured()
 	enforcer := adapter(manifest)
-	steps, err := enforcer.Prepare(cfg, options.HostOptions{})
+	plan, err := enforcer.Prepare(cfg, options.HostOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
+	steps := plan.Steps
 	if len(steps) != 2 || steps[0].Args[0] != "run" || steps[1].Args[0] != "pod" {
 		t.Fatalf("bad sequence: %+v", steps)
 	}
@@ -53,7 +55,7 @@ func TestPrepareLocksBeforePodAndPreservesPrivileges(t *testing.T) {
 	if !strings.Contains(steps[0].Stdin, "policy drop;") || !strings.Contains(steps[0].Stdin, "rule[0]") {
 		t.Fatal("policy not passed on stdin")
 	}
-	if !reflect.DeepEqual(enforcer.RunFlags(cfg), []string{"--pod", "client-pod"}) {
+	if !reflect.DeepEqual(plan.Args, []string{"--pod", "client-pod"}) {
 		t.Fatal("app does not join locked pod")
 	}
 	joined := strings.Join(steps[1].Args, " ")
@@ -72,15 +74,15 @@ func TestNoNICAndMissingProvisioning(t *testing.T) {
 		t.Fatal("isolated app loaded topology")
 		return provision.Manifest{}, nil
 	}}
-	steps, err := enforcer.Prepare(cfg, options.HostOptions{})
-	if err != nil || len(steps) != 0 || !reflect.DeepEqual(enforcer.RunFlags(cfg), []string{"--network", "none"}) {
+	plan, err := enforcer.Prepare(cfg, options.HostOptions{})
+	if err != nil || len(plan.Steps) != 0 || !reflect.DeepEqual(plan.Args, []string{"--network", "none"}) {
 		t.Fatal("empty interfaces opened network")
 	}
 	cfg, _ = configured()
 	enforcer.Load = func(schema.AppConfig) (provision.Manifest, error) {
 		return provision.Manifest{}, errors.New("missing topology")
 	}
-	if steps, err = enforcer.Prepare(cfg, options.HostOptions{}); err == nil || len(steps) != 0 {
+	if plan, err = enforcer.Prepare(cfg, options.HostOptions{}); err == nil || len(plan.Steps) != 0 {
 		t.Fatal("missing topology produced partial launch")
 	}
 }
@@ -92,11 +94,11 @@ func TestKeepIDAndHelperOverride(t *testing.T) {
 		t.Fatal("ignored keep-id mismatch")
 	}
 	manifest.KeepUserID = true
-	steps, err := adapter(manifest).Prepare(cfg, options.HostOptions{NetfilterImage: "localhost/custom:local"})
+	plan, err := adapter(manifest).Prepare(cfg, options.HostOptions{NetfilterImage: "localhost/custom:local"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(steps[0].Args, "localhost/custom:local") {
+	if !slices.Contains(plan.Steps[0].Args, "localhost/custom:local") {
 		t.Fatal("helper override ignored")
 	}
 }

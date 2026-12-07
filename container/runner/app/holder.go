@@ -23,12 +23,12 @@ func (svc Service) ensureHolder(cfg schema.AppConfig, opt options.HostOptions) e
 			return err
 		}
 	}
-	steps, err := svc.prepareSteps(cfg, opt)
+	plan, err := svc.prepareLaunch(cfg, opt)
 	if err != nil {
 		return err
 	}
-	fail := func(err error) error { return errors.Join(err, svc.teardown(cfg, len(steps) > 0)) }
-	for _, command := range steps {
+	fail := func(err error) error { return errors.Join(err, svc.teardown(cfg, len(plan.Steps) > 0)) }
+	for _, command := range plan.Steps {
 		if err := svc.runtime.Exec(command); err != nil {
 			return fail(fmt.Errorf("start %s (%s): %w", cfg.AppNameID, command.Desc, err))
 		}
@@ -37,7 +37,7 @@ func (svc Service) ensureHolder(cfg schema.AppConfig, opt options.HostOptions) e
 	if err != nil {
 		return fail(fmt.Errorf("start %s: %w", cfg.AppNameID, err))
 	}
-	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt))
+	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt, plan.Args))
 	if err != nil {
 		return fail(err)
 	}

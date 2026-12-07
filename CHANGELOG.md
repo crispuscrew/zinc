@@ -7,6 +7,17 @@ tracked in [RELEASES.md](RELEASES.md).
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-07
+
+### Added
+
+- `zcr` automatically uses filtered rootless Podman `pasta` for supported
+  [outbound IPv4 rules](docs/containers.md#filtered-pasta) when an app declares
+  an interface and no manifest. No schema change or runner flags are needed.
+- Zinc installs default-deny policy before the app starts, publishes no host
+  ports, reports counters, and removes its own pod on setup failure.
+  Offline apps, provisioned networking, and QEMU are unchanged.
+
 ## [0.11.1] - 2026-10-17
 
 ### Added

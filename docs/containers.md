@@ -5,6 +5,32 @@
 Validation cannot prove image/service availability; launch also checks mounts,
 brokers and [network provisioning](network-provisioning.md).
 
+## Filtered pasta
+
+When an app declares a network interface and has no manifest, Zinc uses Podman's
+rootless `pasta` for supported rules. Zinc loads its default-deny firewall with
+the existing nft helper **before** starting the app. Build the helper with
+`make -C container/runner netfilter-image` if needed. No manifest, host port
+publication or host firewall changes.
+
+```yaml
+NetworkMeta:
+  Interfaces: [{ID: primary}]
+  RulesByPriority:
+    - From: {Type: Self, Interface: primary}
+      To: {Type: Any, Filter: {IPv4CIDR: ["198.51.100.2/32"], Ports: [443]}}
+      Protocols: [TCP]
+```
+
+Replace the documentation IP with an approved destination. No rules means no
+traffic is allowed. Rules require explicit `/32` destinations, ports, and TCP
+or UDP. `Any` matches that address whether it is on the host, LAN or Internet. DNS, domains,
+named peers, `Internet` classification, inbound rules and additional raw flags
+are rejected, not ignored. Apps with a manifest (or explicit
+`ZINC_NETWORK_MANIFEST_DIR`) still use provisioned networking; an invalid or
+explicitly requested but missing manifest is an error. Offline apps and VMs
+are unchanged.
+
 ## Lifecycle
 
 `zcr run APP` plans; `--exec` launches. Nonempty `StartConditions.Entrypoint` uses
