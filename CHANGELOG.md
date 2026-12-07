@@ -7,7 +7,7 @@ tracked in [RELEASES.md](RELEASES.md).
 
 ## [Unreleased]
 
-## [0.11.4] - 2026-12-07
+## [0.11.3] - 2026-12-07
 
 ### Added
 

@@ -1,6 +1,6 @@
 # Zinc - Release Plan
 
-**0.11.4** adds IPv6 egress and launch-time DNS checks to filtered `pasta`.
+**0.11.3** adds IPv6 egress and launch-time DNS checks to filtered `pasta`.
 [Changelog](CHANGELOG.md) records release details;
 [GitHub Releases](https://github.com/crispuscrew/zinc/releases) records publication and assets.
 
@@ -23,7 +23,7 @@
 | 0.11.0 | Schema v4, provisioned networking, encrypted DNS, audio broker, external VM options, Go 1.26 |
 | 0.11.1 | Verified installer, guided offline example, concise documentation and packaged references |
 | 0.11.2 | Automatic filtered IPv4 container egress using Podman `pasta` |
-| 0.11.4 | Filtered IPv6 container egress and launch-time A/AAAA checks using Podman `pasta` |
+| 0.11.3 | Filtered IPv6 container egress and launch-time A/AAAA checks using Podman `pasta` |
 
 Schema-breaking pre-1.0 changes require a minor bump: 0.10.0 introduced v3;
 **0.11.0 is a breaking pre-1.0 minor release**, changing definitions and runtime prerequisites.
