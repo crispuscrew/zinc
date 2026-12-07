@@ -8,7 +8,9 @@ import (
 	"github.com/crispuscrew/zinc/common/domain/schema"
 )
 
-func resolveDomains(resolved *domain.Resolved, lookup Lookup) error {
+// ResolveDomains snapshots each owner policy's domain destinations using only its configured DNS.
+func ResolveDomains(resolved *domain.Resolved, lookup Lookup) error {
+	resolved.Domains = domain.DomainSets{}
 	policies := []domain.Peer{{AppNameID: resolved.Config.AppNameID, Policy: resolved.Config.NetworkMeta}}
 	policies = append(policies, resolved.Topology.Peers...)
 	for _, owner := range policies {

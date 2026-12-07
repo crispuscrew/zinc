@@ -25,6 +25,33 @@ try the next entry; [failure cases/bounds](../integration/dns/README.md#transpor
 No implicit TCP retry, search suffix, downgrade, HTTP environment proxy or redirects.
 A/AAAA is all-or-nothing; valid empty DNS results fail domain-rule preparation.
 
+## Domain checks in filtered pasta
+
+For [filtered pasta](containers.md#filtered-pasta), Zinc resolves the names in
+`RulesByPriority[].Domains` through `NetworkMeta.DNS` before creating the pod.
+Failed, empty, or unusable answers abort launch. The same address snapshot goes
+into the firewall and the pod's `/etc/hosts`; a destination IP filter, if
+specified, also has to match. Restart the app to refresh the snapshot. This
+mode accepts up to 32 names per app and 16 addresses per name.
+
+```yaml
+NetworkMeta:
+  Interfaces: [{ID: primary}]
+  DNS:
+    ResolversByPriority:
+      - {Protocol: TLS, Endpoint: dns.quad9.net, BootstrapIPs: ["9.9.9.9"]}
+  RulesByPriority:
+    - From: {Type: Self}
+      To: {Type: Any, Filter: {Ports: [443]}}
+      Domains: [example.org]
+      Protocols: [TCP]
+```
+
+The host resolver is not used as a fallback. Zinc does not provide a live guest
+DNS proxy in this mode or grant access to the configured upstream resolvers.
+Apps that bypass `/etc/hosts` or need arbitrary DNS queries require their own
+explicit network access or the provisioned worker below.
+
 ## Running the provisioned worker
 
 Provisioners start either runner's worker; both use `dnsproxy.Lookup` at app launch:

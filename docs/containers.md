@@ -23,10 +23,15 @@ NetworkMeta:
 ```
 
 Replace the documentation IP with an approved destination. No rules means no
-traffic is allowed. Rules require explicit `/32` destinations, ports, and TCP
-or UDP. `Any` matches that address whether it is on the host, LAN or Internet. DNS, domains,
-named peers, `Internet` classification, inbound rules and additional raw flags
-are rejected, not ignored. Apps with a manifest (or explicit
+traffic is allowed. Outbound `Self` to `Any` rules require TCP/UDP ports and
+literal IPv4 `/32` or IPv6 `/128` destinations, `Domains`, or both. The app
+gets the address families used by the policy; the host needs working routes
+for them. `Any` can match approved destinations on the host, LAN or Internet.
+
+`Domains` uses [configured DNS](dns.md#domain-checks-in-filtered-pasta) to pin
+A/AAAA answers before launch. Rules still filter IP addresses, not hostnames.
+A guest DNS proxy, named peers, `Internet` classification, inbound rules and
+raw flags require provisioned networking. Apps with a manifest (or explicit
 `ZINC_NETWORK_MANIFEST_DIR`) still use provisioned networking; an invalid or
 explicitly requested but missing manifest is an error. Offline apps and VMs
 are unchanged.

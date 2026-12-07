@@ -1,8 +1,8 @@
 # Mandatory packet-preserving provisioning
 
 Containers without a manifest use [filtered pasta](containers.md#filtered-pasta)
-for supported outbound rules. VMs and policies outside that subset require
-owner-provisioned topology. Empty `NetworkMeta.Interfaces` is offline. The
+for supported outbound IP, port and domain rules. VMs and other policies
+require owner-provisioned topology. Empty `NetworkMeta.Interfaces` is offline. The
 provisioned backend creates no namespaces, bridges, TAPs, routes, host listeners
 or host firewall rules.
 No universal setup command or bundled provisioner exists. Follow the authoritative
