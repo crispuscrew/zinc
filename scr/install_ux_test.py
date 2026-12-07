@@ -11,7 +11,7 @@ import os, pathlib, sys
 root = pathlib.Path(os.environ['FIXTURE_ROOT'])
 args = sys.argv[1:]
 if args == ['version']:
-    print('zc v0.11.2')
+    print('zc v0.11.4')
 elif args == ['image', 'resolve', 'docker.io/library/alpine:3.22']:
     if os.environ.get('RESOLVE_FAILURE'): sys.exit(1)
     print('docker.io/library/alpine@sha256:' + 'a' * 64)
