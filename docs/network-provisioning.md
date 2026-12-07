@@ -1,8 +1,10 @@
 # Mandatory packet-preserving provisioning
 
-Declared NICs require owner-provisioned topology; empty `NetworkMeta.Interfaces`
-is offline. Zinc creates no pasta setup, namespaces, bridges, TAPs, routes,
-host listeners, or host firewall rules.
+Containers without a manifest use [filtered pasta](containers.md#filtered-pasta)
+for supported outbound rules. VMs and policies outside that subset require
+owner-provisioned topology. Empty `NetworkMeta.Interfaces` is offline. The
+provisioned backend creates no namespaces, bridges, TAPs, routes, host listeners
+or host firewall rules.
 No universal setup command or bundled provisioner exists. Follow the authoritative
 [contract](../common/adapters/network/README.md) and [wire type](../common/adapters/network/manifest.go).
 

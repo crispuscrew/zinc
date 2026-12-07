@@ -129,13 +129,17 @@ type NotifyBroker interface {
 	Establish(addr paths.Address, cfg schema.AppConfig, opt options.HostOptions) (string, error)
 }
 
+type NetworkPlan struct {
+	Steps []Command
+	Args  []string // app attachment and backend-specific safeguards
+}
+
 // NetEnforcer prepares and enforces canonical network policy; Prepare rejects unsupported topology.
 type NetEnforcer interface {
-	RunFlags(cfg schema.AppConfig) []string // app container network attach (--pod ... / --network ...)
 	// Prepare returns the steps that establish and LOCK the netns before the app starts.
 	// It can fail: an allowlist given by name has to be resolved first, and a launch whose
 	// allowlist could not be resolved must not proceed with a shorter one.
-	Prepare(cfg schema.AppConfig, opt options.HostOptions) ([]Command, error)
+	Prepare(cfg schema.AppConfig, opt options.HostOptions) (NetworkPlan, error)
 	// Teardown returns the steps that remove everything the launch created, in order. More
 	// than one, because a pod is not the only thing an app can own: the per-app egress
 	// bridge outlives it otherwise, and one podman network accumulates per app that ever ran.

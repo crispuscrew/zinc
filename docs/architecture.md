@@ -8,8 +8,8 @@ This index covers the schema v4 checkout. For earlier behavior, use the
 - App intent is YAML; host-local VM options are JSON. Tools delegate to runners.
 - Pure validation checks intent; adapters check host resources, topology, pins,
   brokers and backend support. Plans cannot attest availability or replace preparation.
-- Declared NICs require owner-provisioned, packet-preserving, default-deny networking.
-  No automatic pasta/bridge/Via/WireGuard provisioner replaces the historical setup.
+- Full network policy requires owner-provisioned, packet-preserving, default-deny
+  networking. Without a manifest, containers use limited [filtered pasta](containers.md#filtered-pasta).
 - Desktop brokers prepare outside the app; PipeWire requires deployed Zinc policy.
 - Raw backend argv warns because it can override typed guarantees.
 

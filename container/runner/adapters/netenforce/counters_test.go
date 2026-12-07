@@ -58,9 +58,12 @@ func TestCountersFreezeObservedProcess(test *testing.T) {
 
 func TestMissingManifestCounterIsErrorNotIsolation(t *testing.T) {
 	cfg, _ := configured()
-	enforcer := Enforcer{Load: func(schema.AppConfig) (provision.Manifest, error) {
-		return provision.Manifest{}, errors.New("manifest missing")
-	}}
+	enforcer := Enforcer{
+		PastaPod: func(string) (string, error) { return "", nil },
+		Load: func(schema.AppConfig) (provision.Manifest, error) {
+			return provision.Manifest{}, errors.New("manifest missing")
+		},
+	}
 	command, active := enforcer.Counters(cfg, options.HostOptions{})
 	if !active || !strings.Contains(strings.Join(command.Args, " "), "exit 1") {
 		t.Fatal("failed inspection claimed isolation")
