@@ -51,7 +51,7 @@ func DNSDigest(meta schema.DNSMeta) string {
 }
 
 func Resolve(cfg schema.AppConfig, manifest Manifest, lookup Lookup) (Plan, error) {
-	plan := Plan{Manifest: manifest, Resolved: domain.Resolved{Config: cfg, Topology: manifest.Topology, Domains: domain.DomainSets{}, Generation: manifest.Generation}}
+	plan := Plan{Manifest: manifest, Resolved: domain.Resolved{Config: cfg, Topology: manifest.Topology, Generation: manifest.Generation}}
 	if err := ValidateBinding(cfg, manifest); err != nil {
 		return plan, err
 	}
@@ -74,7 +74,7 @@ func Resolve(cfg schema.AppConfig, manifest Manifest, lookup Lookup) (Plan, erro
 			return plan, fmt.Errorf("invalid DNS proxy address %q", value)
 		}
 	}
-	if err := resolveDomains(&plan.Resolved, lookup); err != nil {
+	if err := ResolveDomains(&plan.Resolved, lookup); err != nil {
 		return plan, err
 	}
 	return plan, domain.Validate(plan.Resolved)

@@ -106,8 +106,8 @@ jobs:
           got="$(nix run --print-build-logs .#zc -- version)"
           echo "zc reports: $got"
           case "$got" in
-            "zc v0.11.2") ;;
-            *) echo "expected zc v0.11.2 from the flake, got: $got" >&2; exit 1 ;;
+            "zc v0.11.3") ;;
+            *) echo "expected zc v0.11.3 from the flake, got: $got" >&2; exit 1 ;;
           esac
 
   e2e:

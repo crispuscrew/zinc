@@ -41,6 +41,7 @@ func TestPastaPreparesRootlessPodBeforeFirewall(t *testing.T) {
 	create, helper := strings.Join(steps[0].Args, " "), strings.Join(steps[1].Args, " ")
 	if !strings.HasPrefix(create, "pod create --name client-pod ") ||
 		!strings.Contains(create, "--network pasta:") || !strings.Contains(create, "--dns none --no-hosts --userns=keep-id") ||
+		!strings.Contains(create, "--ipv4-only") || strings.Contains(helper, "ip -6 neigh") ||
 		!strings.Contains(create, "-t,none,-u,none,-T,none,-U,none") {
 		t.Fatal(create)
 	}

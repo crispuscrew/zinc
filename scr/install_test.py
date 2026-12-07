@@ -28,7 +28,7 @@ shutil.copyfile(root / 'assets' / asset, args[-2])
 '''
 
 class InstallerTests(unittest.TestCase):
-    def prepare(self, version='v0.11.2', bin_name=None, existing=False):
+    def prepare(self, version='v0.11.3', bin_name=None, existing=False):
         scratch_root = Path(os.environ.get('TMPDIR') or '/tmp/opencode')
         scratch_root.mkdir(parents=True, exist_ok=True)
         scratch = tempfile.TemporaryDirectory(prefix='zinc-test-', dir=scratch_root)
@@ -75,7 +75,7 @@ class InstallerTests(unittest.TestCase):
         return result
 
     def test_install_and_reinstall(self):
-        for bin_name, version, mode in ((None, 'v0.11.2', 0o755), ('custom bin', 'v1.2.3', 0o750)):
+        for bin_name, version, mode in ((None, 'v0.11.3', 0o755), ('custom bin', 'v1.2.3', 0o750)):
             with self.subTest(bin_name=bin_name, version=version):
                 before = self.prepare(version, bin_name, existing=bool(bin_name))
                 args = ['--version', version[1:], '--bin-dir', bin_name] if bin_name else []
@@ -109,7 +109,7 @@ class InstallerTests(unittest.TestCase):
                 elif failure == 'hash path': manifest.write_text(''.join(lines[:-1]) + '0' * 64 + '  ../home/.local/bin/zc\n')
                 elif failure == 'bad hash': manifest.write_text(''.join(lines[:-1]) + 'g' * 64 + '  zvr-linux-amd64\n')
                 else:
-                    asset.write_text(asset.read_text().replace('v0.11.2', 'v9.9.9') if failure == 'version'
+                    asset.write_text(asset.read_text().replace('v0.11.3', 'v9.9.9') if failure == 'version'
                                      else asset.read_text() + ('exit 1\n' if failure == 'version exit' else "printf '\\n'\n"))
                     if failure != 'checksum': self.manifest()
                 result = self.invoke(conditional=failure in ('network', 'checksum', 'version exit'))
