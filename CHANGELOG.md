@@ -7,6 +7,14 @@ tracked in [RELEASES.md](RELEASES.md).
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-07
+
+### Added
+
+- Filtered Podman `pasta` supports IPv6 destinations and launch-time `Domains`
+  checks with configured DNS. Applications use the frozen address snapshot via
+  `/etc/hosts`; no host DNS fallback or guest proxy is added.
+
 ## [0.11.2] - 2026-12-07
 
 ### Added
