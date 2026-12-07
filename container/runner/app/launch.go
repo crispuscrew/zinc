@@ -17,7 +17,7 @@ func (svc Service) Plan(cfg schema.AppConfig, opt options.HostOptions) ([]ports.
 		return nil, fmt.Errorf("%s: %w", cfg.AppNameID, err)
 	}
 	opt = svc.withBundle(cfg, opt)
-	steps, err := svc.prepareSteps(cfg, opt)
+	plan, err := svc.prepareLaunch(cfg, opt)
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (svc Service) Plan(cfg schema.AppConfig, opt options.HostOptions) ([]ports.
 	if wantsPipeWire(cfg.AudioMeta) {
 		opt.PipeWireSocket = "/run/zinc-planned/" + cfg.AppNameID + "/pipewire-0"
 	}
-	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt))
+	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt, plan.Args))
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (svc Service) Plan(cfg schema.AppConfig, opt options.HostOptions) ([]ports.
 	if cfg.StartConditions.Attached {
 		description = "run holder for " + cfg.AppNameID + " (terminals exec in)"
 	}
-	return append(steps, ports.Command{Args: args, Desc: description}), nil
+	return append(plan.Steps, ports.Command{Args: args, Desc: description}), nil
 }
 
 func (svc Service) Launch(cfg schema.AppConfig, opt options.HostOptions) error {
@@ -72,7 +72,7 @@ func (svc Service) launch(cfg schema.AppConfig, opt options.HostOptions, chain [
 	if err := checkLaunchSources(cfg, opt); err != nil {
 		return err
 	}
-	steps, err := svc.prepareSteps(cfg, opt)
+	plan, err := svc.prepareLaunch(cfg, opt)
 	if err != nil {
 		return err
 	}
@@ -86,8 +86,8 @@ func (svc Service) launch(cfg schema.AppConfig, opt options.HostOptions, chain [
 	if err := svc.ensureImage(cfg); err != nil {
 		return err
 	}
-	fail := func(err error) error { return errors.Join(err, svc.teardown(cfg, len(steps) > 0)) }
-	for _, command := range steps {
+	fail := func(err error) error { return errors.Join(err, svc.teardown(cfg, len(plan.Steps) > 0)) }
+	for _, command := range plan.Steps {
 		if err := svc.runtime.Exec(command); err != nil {
 			return fail(fmt.Errorf("launch %s (%s): %w", cfg.AppNameID, command.Desc, err))
 		}
@@ -96,18 +96,18 @@ func (svc Service) launch(cfg schema.AppConfig, opt options.HostOptions, chain [
 	if err != nil {
 		return fail(fmt.Errorf("launch %s: %w", cfg.AppNameID, err))
 	}
-	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt))
+	args, err := svc.runtime.AppRunArgs(cfg, opt, svc.attachFlags(cfg, opt, plan.Args))
 	if err != nil {
 		return fail(err)
 	}
 	var supervisor *ipc.Child
-	if len(steps) > 0 {
+	if len(plan.Steps) > 0 {
 		supervisor, err = startSupervisor(cfg)
 		if err != nil {
 			return fail(err)
 		}
 	}
-	onFail := func() { _ = svc.teardown(cfg, len(steps) > 0) }
+	onFail := func() { _ = svc.teardown(cfg, len(plan.Steps) > 0) }
 	if err := svc.runtime.StartApp(cfg, opt, args, onFail); err != nil {
 		if supervisor != nil {
 			err = errors.Join(err, supervisor.Close())

@@ -1,4 +1,4 @@
-// Package netenforce attaches containers to explicitly provisioned namespaces.
+// Package netenforce applies container policy in dedicated namespaces.
 package netenforce
 
 import (
@@ -20,18 +20,13 @@ type Enforcer struct {
 	Load          func(schema.AppConfig) (provision.Manifest, error)
 	UserNamespace func() (uint64, error) // optional frozen Podman identity resolver
 	ProcessID     func(string) (int, error)
+	Rootless      func() error
+	PastaPod      func(string) (string, error)
 }
 
 func PodName(app string) string              { return app + "-pod" }
 func filtered(cfg schema.AppConfig) bool     { return len(cfg.NetworkMeta.Interfaces) > 0 }
 func NFTRuleset(cfg schema.AppConfig) string { return nftrules.Render(cfg) }
-
-func (Enforcer) RunFlags(cfg schema.AppConfig) []string {
-	if filtered(cfg) {
-		return []string{"--pod", PodName(cfg.AppNameID)}
-	}
-	return []string{"--network", "none"}
-}
 
 func (enforcer Enforcer) manifest(cfg schema.AppConfig) (provision.Manifest, error) {
 	if enforcer.Load != nil {
@@ -47,28 +42,35 @@ func helperImage(opt options.HostOptions) string {
 	return DefaultNetfilterImage
 }
 
-func (enforcer Enforcer) Prepare(cfg schema.AppConfig, opt options.HostOptions) ([]ports.Command, error) {
+func (enforcer Enforcer) Prepare(cfg schema.AppConfig, opt options.HostOptions) (ports.NetworkPlan, error) {
 	if !filtered(cfg) {
-		return nil, nil
+		return ports.NetworkPlan{Args: []string{"--network", "none"}}, nil
+	}
+	provisioned, err := enforcer.expectsManifest(cfg)
+	if err != nil {
+		return ports.NetworkPlan{}, err
+	}
+	if !provisioned {
+		return enforcer.preparePasta(cfg, opt)
 	}
 	manifest, err := enforcer.manifest(cfg)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	plan, err := provision.Resolve(cfg, manifest, enforcer.Lookup)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	if err := provision.ReadyDNS(cfg, manifest); err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	ruleset, err := nftrules.RenderResolved(plan.Resolved)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	userNamespace, err := enforcer.userNamespaceMode(manifest)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	create := []string{"pod", "create", "--name", PodName(cfg.AppNameID),
 		"--network", "ns:" + manifest.NetworkNamespace, "--userns", userNamespace}
@@ -78,9 +80,12 @@ func (enforcer Enforcer) Prepare(cfg schema.AppConfig, opt options.HostOptions) 
 	for _, address := range manifest.DNSProxyAddresses {
 		create = append(create, "--dns", address)
 	}
-	return []ports.Command{
-		{Args: helperArgs(manifest, userNamespace, helperImage(opt), provision.ApplyScript(manifest)), Stdin: ruleset, Desc: "verify provisioned namespace and lock nft before app"},
-		{Args: create, Desc: "attach pod to locked provisioned namespace"},
+	return ports.NetworkPlan{
+		Args: []string{"--pod", PodName(cfg.AppNameID)},
+		Steps: []ports.Command{
+			{Args: helperArgs(manifest, userNamespace, helperImage(opt), provision.ApplyScript(manifest)), Stdin: ruleset, Desc: "verify provisioned namespace and lock nft before app"},
+			{Args: create, Desc: "attach pod to locked provisioned namespace"},
+		},
 	}, nil
 }
 
@@ -93,6 +98,20 @@ func helperArgs(manifest provision.Manifest, userNamespace, image, script string
 func (enforcer Enforcer) Teardown(cfg schema.AppConfig) []ports.Command {
 	if !filtered(cfg) {
 		return []ports.Command{{Args: []string{"rm", "-f", "--ignore", cfg.AppNameID}, Desc: "remove isolated app"}}
+	}
+	pod, err := enforcer.ownedPastaPod(cfg.AppNameID)
+	if err != nil {
+		return []ports.Command{failedCommand(err)}
+	}
+	if pod != "" {
+		return []ports.Command{{Args: []string{"pod", "rm", "-f", "--ignore", pod}, Desc: "remove Zinc pasta pod"}}
+	}
+	provisioned, err := enforcer.expectsManifest(cfg)
+	if err != nil {
+		return []ports.Command{failedCommand(err)}
+	}
+	if !provisioned {
+		return nil
 	}
 	steps := []ports.Command{{Args: []string{"pod", "rm", "-f", "--ignore", PodName(cfg.AppNameID)}, Desc: "remove app pod"}}
 	manifest, err := enforcer.manifest(cfg)

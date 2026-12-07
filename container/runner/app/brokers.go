@@ -42,36 +42,36 @@ func (svc Service) withNotify(cfg schema.AppConfig, opt options.HostOptions) (op
 	return opt, err
 }
 
-func (svc Service) attachFlags(cfg schema.AppConfig, opt options.HostOptions) []string {
-	flags := svc.net.RunFlags(cfg)
+func (svc Service) attachFlags(cfg schema.AppConfig, opt options.HostOptions, flags []string) []string {
 	if opt.NotifySocket == "" {
 		flags = append(flags, svc.bus.RunFlags(cfg)...)
 	}
 	return flags
 }
 
-func (svc Service) prepareSteps(cfg schema.AppConfig, opt options.HostOptions) ([]ports.Command, error) {
-	steps, err := svc.net.Prepare(cfg, opt)
+func (svc Service) prepareLaunch(cfg schema.AppConfig, opt options.HostOptions) (ports.NetworkPlan, error) {
+	plan, err := svc.net.Prepare(cfg, opt)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
 	if cfg.MinimizeFingerprint {
 		// The enforcer owns the shared UTS namespace. Decorate its pod creation,
 		// never the joining app or the transient firewall helper.
-		for index := range steps {
-			args := steps[index].Args
+		for index := range plan.Steps {
+			args := plan.Steps[index].Args
 			if len(args) >= 2 && args[0] == "pod" && args[1] == "create" && !slices.ContainsFunc(args, func(arg string) bool {
 				return arg == "--hostname" || strings.HasPrefix(arg, "--hostname=")
 			}) {
-				steps[index].Args = append(slices.Clone(args), "--hostname", "localhost")
+				plan.Steps[index].Args = append(slices.Clone(args), "--hostname", "localhost")
 			}
 		}
 	}
 	busSteps, err := svc.bus.Prepare(cfg)
 	if err != nil {
-		return nil, err
+		return ports.NetworkPlan{}, err
 	}
-	return append(steps, busSteps...), nil
+	plan.Steps = append(plan.Steps, busSteps...)
+	return plan, nil
 }
 
 func (svc Service) establish(cfg schema.AppConfig, opt options.HostOptions) (options.HostOptions, error) {

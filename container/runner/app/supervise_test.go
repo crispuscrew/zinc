@@ -37,9 +37,8 @@ func (engine *tearingRuntime) ran() []string {
 // tearingNet gives the service a netns to tear down, as a filtered app has.
 type tearingNet struct{}
 
-func (tearingNet) RunFlags(schema.AppConfig) []string { return nil }
-func (tearingNet) Prepare(schema.AppConfig, options.HostOptions) ([]ports.Command, error) {
-	return []ports.Command{{Desc: "create pod"}}, nil
+func (tearingNet) Prepare(schema.AppConfig, options.HostOptions) (ports.NetworkPlan, error) {
+	return ports.NetworkPlan{Steps: []ports.Command{{Desc: "create pod"}}}, nil
 }
 func (tearingNet) Teardown(schema.AppConfig) []ports.Command {
 	return []ports.Command{{Desc: "remove pod"}, {Desc: "remove bridge"}}

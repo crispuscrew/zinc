@@ -40,11 +40,11 @@ func mustNotContain(t *testing.T, args []string, unwanted string) {
 
 type preparedNetwork struct{ failure error }
 
-func (network preparedNetwork) RunFlags(schema.AppConfig) []string {
-	return []string{"--pod", "demo-pod"}
-}
-func (network preparedNetwork) Prepare(schema.AppConfig, options.HostOptions) ([]ports.Command, error) {
-	return []ports.Command{{Args: []string{"run", "helper", "nft"}, Desc: "lock network"}, {Args: []string{"pod", "create"}, Desc: "attach pod"}}, network.failure
+func (network preparedNetwork) Prepare(schema.AppConfig, options.HostOptions) (ports.NetworkPlan, error) {
+	return ports.NetworkPlan{
+		Args:  []string{"--pod", "demo-pod"},
+		Steps: []ports.Command{{Args: []string{"run", "helper", "nft"}, Desc: "lock network"}, {Args: []string{"pod", "create"}, Desc: "attach pod"}},
+	}, network.failure
 }
 func (network preparedNetwork) Teardown(schema.AppConfig) []ports.Command { return nil }
 func (network preparedNetwork) Counters(schema.AppConfig, options.HostOptions) (ports.Command, bool) {

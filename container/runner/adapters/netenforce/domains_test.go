@@ -28,11 +28,11 @@ func TestDomainsUseConfiguredResolverWithoutMutation(t *testing.T) {
 		}
 		return []netip.Addr{netip.MustParseAddr("1.1.1.2"), netip.MustParseAddr("1.1.1.2")}, nil
 	}
-	steps, err := enforcer.Prepare(cfg, options.HostOptions{})
+	plan, err := enforcer.Prepare(cfg, options.HostOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(steps[0].Stdin, "ip daddr { 1.1.1.2/32 }") || strings.Contains(steps[0].Stdin, "1.1.1.2/32, 1.1.1.2/32") {
+	if !strings.Contains(plan.Steps[0].Stdin, "ip daddr { 1.1.1.2/32 }") || strings.Contains(plan.Steps[0].Stdin, "1.1.1.2/32, 1.1.1.2/32") {
 		t.Fatal("domain resolution not deduplicated")
 	}
 	if len(cfg.NetworkMeta.RulesByPriority[0].To.Filter.IPv4CIDR) != 0 {
